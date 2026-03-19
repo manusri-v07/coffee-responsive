@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CoffeeHouse Pro</title>
+
+<style>
+
+body { margin:0; font-family:Arial; background:#f8f8f8; }
+.hidden { display:none; }
+
+/* NAVBAR */
+.navbar {
+  display:flex;
+  justify-content:space-between;
+  padding:15px 20px;
+  background:#fc8019;
+  color:white;
+  font-weight:bold;
+}
+
+/* HERO */
+.hero {
+  height:90vh;
+  background:url('https://images.unsplash.com/photo-1509042239860-f550ce710b93') center/cover;
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+  align-items:center;
+  text-align:center;
+  color:white;
+  padding:0 15px;
+}
+
+.hero h1 { font-size:40px; }
+
+/* BUTTON */
+.btn {
+  background:#fc8019;
+  color:white;
+  padding:12px 20px;
+  border:none;
+  border-radius:5px;
+  cursor:pointer;
+}
+
+/* WHY */
+.why {
+  background:white;
+  padding:40px;
+  text-align:center;
+}
+
+.why-grid {
+  display:flex;
+  gap:20px;
+  justify-content:center;
+  margin-top:20px;
+}
+
+.why-grid div {
+  background:#fff;
+  padding:20px;
+  border-radius:10px;
+  box-shadow:0 3px 10px rgba(0,0,0,0.1);
+}
+
+/* SEARCH */
+.search {
+  padding:10px;
+  width:90%;
+  margin:15px auto;
+  display:block;
+}
+
+/* MENU GRID */
+.grid {
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+  gap:20px;
+  padding:20px;
+}
+
+.card {
+  background:white;
+  border-radius:10px;
+  overflow:hidden;
+  box-shadow:0 4px 12px rgba(0,0,0,0.1);
+}
+
+.card img {
+  width:100%;
+  height:150px;
+  object-fit:cover;
+}
+
+.card-content { padding:10px; }
+
+.rating { color:gold; }
+
+/* CART */
+#cart li {
+  background:white;
+  padding:10px;
+  margin:10px;
+  border-radius:8px;
+}
+
+.cart-row {
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+}
+
+.qty button { margin:0 5px; }
+
+/* BOX */
+.big-box {
+  background:white;
+  padding:40px;
+  border-radius:15px;
+  width:320px;
+  margin:80px auto;
+  box-shadow:0 4px 15px rgba(0,0,0,0.1);
+}
+
+/* CENTER */
+.center { text-align:center; }
+
+/* TOAST */
+#toast {
+  position:fixed;
+  bottom:80px;
+  right:20px;
+  background:black;
+  color:white;
+  padding:10px;
+  display:none;
+}
+
+/* BOTTOM NAV (SWIGGY STYLE) */
+.bottom-nav {
+  position:fixed;
+  bottom:0;
+  left:0;
+  width:100%;
+  background:white;
+  display:flex;
+  justify-content:space-around;
+  padding:10px 0;
+  box-shadow:0 -2px 10px rgba(0,0,0,0.1);
+}
+
+.bottom-nav div {
+  text-align:center;
+  font-size:14px;
+  cursor:pointer;
+}
+
+/* RESPONSIVE */
+@media (max-width:768px){
+
+.hero h1 { font-size:24px; }
+
+.why-grid {
+  flex-direction:column;
+  align-items:center;
+}
+
+.big-box {
+  width:90%;
+  margin:40px auto;
+  padding:25px;
+}
+
+.navbar {
+  flex-direction:column;
+  text-align:center;
+  gap:5px;
+}
+
+.btn { width:100%; }
+
+.search { width:95%; }
+
+}
+
+</style>
+</head>
+
+<body>
+
+<!-- NAVBAR -->
+<div class="navbar">
+  <div>CoffeeHouse ☕</div>
+  <div onclick="showPage('cart')" style="cursor:pointer;">Cart 🛒</div>
+</div>
+
+<div id="toast"></div>
+
+<!-- HOME -->
+<div id="home">
+
+<div class="hero">
+  <h1>"Behind every successful day is a cup of coffee ☕"</h1>
+  <button class="btn" onclick="showPage('menu')">Order Now</button>
+</div>
+
+<div class="why">
+  <h2>Why Choose Us?</h2>
+  <div class="why-grid">
+    <div>⚡ Fast Delivery</div>
+    <div>🌱 Premium Beans</div>
+    <div>❤️ 1000+ Happy Customers</div>
+  </div>
+</div>
+
+</div>
+
+<!-- MENU -->
+<div id="menu" class="hidden">
+
+<input class="search" placeholder="Search coffee..." onkeyup="searchItems(this.value)">
+<div class="grid" id="menuList"></div>
+
+<button class="btn" onclick="showPage('home')">← Back</button>
+
+</div>
+
+<!-- CART -->
+<div id="cart" class="hidden">
+<h2 style="padding:10px;">Your Cart</h2>
+<ul id="cartItems"></ul>
+
+<div style="padding:10px;">
+<p>Delivery Fee: ₹40</p>
+<p>Tax: ₹<span id="tax"></span></p>
+<h3>Total: ₹<span id="total"></span></h3>
+</div>
+
+<div class="center">
+<button class="btn" onclick="showPage('checkout')">Proceed</button>
+</div>
+
+</div>
+
+<!-- CHECKOUT -->
+<div id="checkout" class="hidden center">
+
+<div class="big-box">
+<h2>Delivery Address</h2>
+<input id="address" placeholder="Enter address" style="padding:10px;width:100%">
+
+<h3 style="margin-top:20px;">Payment Method</h3>
+<select style="padding:10px;width:100%;">
+<option>UPI</option>
+<option>Card</option>
+<option>Cash</option>
+</select>
+
+<button class="btn" onclick="placeOrder()">Pay Now</button>
+</div>
+
+</div>
+
+<!-- SUCCESS -->
+<div id="success" class="hidden center">
+<div class="big-box">
+<h1 style="color:green;">✔</h1>
+<h2>Order Placed!</h2>
+<button class="btn" onclick="showPage('home')">Go Home</button>
+</div>
+</div>
+
+<!-- BOTTOM NAV -->
+<div class="bottom-nav">
+  <div onclick="showPage('home')">🏠<br>Home</div>
+  <div onclick="showPage('menu')">☕<br>Menu</div>
+  <div onclick="showPage('cart')">🛒<br>Cart</div>
+</div>
+
+<script>
+
+let cart = {};
+
+const items = [
+{name:"Espresso", price:100, rating:4.5, img:"https://images.unsplash.com/photo-1511920170033-f8396924c348"},
+{name:"Cappuccino", price:150, rating:4.7, img:"https://images.unsplash.com/photo-1509042239860-f550ce710b93"},
+{name:"Latte", price:120, rating:4.3, img:"https://images.unsplash.com/photo-1495474472287-4d71bcdd2085"},
+{name:"Mocha", price:160, rating:4.6, img:"https://images.unsplash.com/photo-1461023058943-07fcbe16d735"},
+{name:"Americano", price:110, rating:4.2, img:"https://images.unsplash.com/photo-1527169402691-a6c7ea7b9b2b"},
+{name:"Cold Coffee", price:130, rating:4.4, img:"https://images.unsplash.com/photo-1498804103079-a6351b050096"},
+{name:"Flat White", price:150, rating:4.5, img:"https://images.unsplash.com/photo-1523942839745-7848d9cbd9d8"},
+{name:"Macchiato", price:140, rating:4.3, img:"https://images.unsplash.com/photo-1527169402691-a6c7ea7b9b2b"},
+{name:"Iced Latte", price:140, rating:4.4, img:"https://images.unsplash.com/photo-1517701604599-bb29b565090c"},
+{name:"Affogato", price:170, rating:4.6, img:"https://images.unsplash.com/photo-1495474472287-4d71bcdd2085"},
+{name:"Irish Coffee", price:180, rating:4.7, img:"https://images.unsplash.com/photo-1470337458703-46ad1756a187"},
+{name:"Caramel Latte", price:160, rating:4.6, img:"https://images.unsplash.com/photo-1509042239860-f550ce710b93"}
+];
+
+function showPage(p){
+["home","menu","cart","checkout","success"].forEach(id=>{
+document.getElementById(id).classList.add("hidden");
+});
+document.getElementById(p).classList.remove("hidden");
+}
+
+function showToast(msg){
+let t=document.getElementById("toast");
+t.innerText=msg;
+t.style.display="block";
+setTimeout(()=>t.style.display="none",1500);
+}
+
+function loadMenu(list=items){
+let menu=document.getElementById("menuList");
+menu.innerHTML="";
+list.forEach(i=>{
+menu.innerHTML+=`
+<div class="card">
+<img src="${i.img}">
+<div class="card-content">
+<h3>${i.name}</h3>
+<p>₹${i.price}</p>
+<div class="rating">⭐ ${i.rating}</div>
+<button class="btn" onclick="addToCart('${i.name}')">ADD TO CART</button>
+</div>
+</div>`;
+});
+}
+
+function searchItems(q){
+let filtered=items.filter(i=>i.name.toLowerCase().includes(q.toLowerCase()));
+loadMenu(filtered);
+}
+
+function addToCart(item){
+cart[item]=(cart[item]||0)+1;
+showToast(item+" added");
+displayCart();
+}
+
+function displayCart(){
+let list=document.getElementById("cartItems");
+list.innerHTML="";
+let subtotal=0;
+
+for(let item in cart){
+let obj=items.find(i=>i.name===item);
+let qty=cart[item];
+let price=obj.price*qty;
+subtotal+=price;
+
+list.innerHTML+=`
+<li>
+<div class="cart-row">
+<div>${item} - ₹${price}</div>
+<div class="qty">
+<button onclick="decrease('${item}')">-</button>
+${qty}
+<button onclick="addToCart('${item}')">+</button>
+</div>
+</div>
+</li>`;
+}
+
+let tax=Math.round(subtotal*0.05);
+let total=subtotal+tax+40;
+
+document.getElementById("tax").innerText=tax;
+document.getElementById("total").innerText=total;
+}
+
+function decrease(item){
+if(cart[item]>1) cart[item]--;
+else delete cart[item];
+displayCart();
+}
+
+function placeOrder(){
+let addr=document.getElementById("address").value;
+if(addr===""){
+alert("Enter address!");
+return;
+}
+cart={};
+showPage("success");
+}
+
+loadMenu();
+
+</script>
+
+</body>
+</html>
